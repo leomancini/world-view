@@ -1,6 +1,6 @@
 # World View
 
-React (Vite) web app + Express server for a wall-mounted Lenovo tablet behind a
+React (Vite) web app + a small PHP API for a wall-mounted Lenovo tablet behind a
 3D-printed frame with cut-outs. The screen is divided into absolutely
 positioned "sections" (slots) that line up with the frame's holes. The tablet
 runs the sibling repo `world-view-android-wrapper` (a kiosk WebView shell); on
@@ -25,8 +25,10 @@ this machine both live under `~/Developer/world-view-system/`.
      from the *stylized* feed (`startMetricsSampling` in `CameraView.jsx`).
 - Visual language for the side panels: monochrome white-on-black CRT — Roboto
   Mono 400 (Google Fonts, monospace fallback), phosphor glow, 3px scanlines.
-- `server.js` — Express on port 3138: serves `dist/`, `GET/PUT /api/layout`
-  (persists `layout.default.json`), and `GET /api/config`.
+- `api/index.php` — run by Apache, which also serves `dist/` (see `apache.conf`;
+  copy changes to `/etc/apache2/php-apps/world-view.conf` and reload Apache).
+  `GET/PUT /api/layout` and `GET /api/config`. A saved layout goes in
+  `data/layout.json` (not in git); until then `layout.default.json` is used.
 
 ## Secrets — never commit these
 
@@ -40,9 +42,9 @@ don't touch it; new env vars must be added there manually.
 
 ## Workflow
 
-- Build: `npm run build` (the Express server serves `dist/`, so rebuild to see
-  changes). Dev: `npm run dev` (Vite proxies `/api` to :3138) + `npm start`.
-- Test locally at `http://localhost:3138/?key=<ACCESS_KEY from .env>`.
+- Dev: `npm run dev`, with `php -S localhost:3138 api/index.php` running for the
+  API (Vite proxies `/api` to it). Open Vite's address with
+  `?key=<ACCESS_KEY from .env>`.
 - Deploy: push to `main` on GitHub → Actions pushes to the DreamCompute server
   → live at https://world-view.leo.gd. The tablet URL needs the `?key=` param
   (the wrapper bakes it in from its gitignored `secrets.properties`).
